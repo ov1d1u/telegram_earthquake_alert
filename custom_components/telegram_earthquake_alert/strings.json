@@ -67,5 +67,32 @@
         "title": "Conversations monitoring"
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "magnitude": {
+        "name": "Magnitude",
+        "state_attributes": {
+          "time": {
+            "name": "Earthquake time"
+          },
+          "magnitude_min": {
+            "name": "Minimum magnitude"
+          },
+          "magnitude_max": {
+            "name": "Maximum magnitude"
+          },
+          "latitude": {
+            "name": "Latitude"
+          },
+          "longitude": {
+            "name": "Longitude"
+          },
+          "depth": {
+            "name": "Depth (km)"
+          }
+        }
+      }
+    }
   }
 }

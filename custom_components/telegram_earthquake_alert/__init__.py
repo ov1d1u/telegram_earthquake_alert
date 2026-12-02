@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import logging
 from time import monotonic
 from typing import Any
@@ -15,6 +15,7 @@ from homeassistant.exceptions import (
     ConfigEntryError,
     ConfigEntryNotReady,
 )
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from telethon import TelegramClient, events
 from telethon.errors import RPCError, UnauthorizedError
 from telethon.sessions import StringSession
@@ -26,8 +27,10 @@ from .const import (
     CONF_DIALOGS,
     CONF_SESSION_STRING,
     DOMAIN,
+    PLATFORMS,
+    signal_earthquake_details,
 )
-from .parser import find_magnitude
+from .parser import find_magnitude, parse_details
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -89,6 +92,17 @@ async def async_setup_entry(
         raise
 
     last_alert_times: dict[str, float] = {}
+    details_signal = signal_earthquake_details(entry.entry_id)
+
+    def update_sensors(raw_text: str, magnitude: str) -> None:
+        """Push parsed details to the sensors"""
+        try:
+            details = parse_details(raw_text)
+            if details.magnitude is None:
+                details = replace(details, magnitude=float(magnitude))
+            async_dispatcher_send(hass, details_signal, details)
+        except Exception:  # Sensor updates must never affect the alert event.
+            _LOGGER.exception("Unable to update earthquake sensors")
 
     async def message_handler(event: Any) -> None:
         """Forward matching Telegram messages to the Home Assistant event bus."""
@@ -102,18 +116,25 @@ async def async_setup_entry(
             previous_alert_time = last_alert_times.get(chat_id)
             last_alert_times[chat_id] = now
             if (
-                previous_alert_time is not None
-                and now < previous_alert_time + ALERT_DEBOUNCE_SECONDS
+                previous_alert_time is None
+                or now >= previous_alert_time + ALERT_DEBOUNCE_SECONDS
             ):
-                return
+                hass.bus.async_fire(
+                    DOMAIN,
+                    {"magnitude": magnitude, "original_text": raw_text},
+                )
 
-            hass.bus.async_fire(
-                DOMAIN,
-                {"magnitude": magnitude, "original_text": raw_text},
-            )
+            update_sensors(raw_text, magnitude)
 
     client.add_event_handler(message_handler, events.NewMessage(incoming=True))
     entry.runtime_data = TelegramEarthquakeAlertRuntimeData(client, message_handler)
+
+    try:
+        await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    except Exception:
+        client.remove_event_handler(message_handler)
+        await _async_disconnect(client)
+        raise
     return True
 
 
@@ -121,6 +142,9 @@ async def async_unload_entry(
     hass: HomeAssistant, entry: TelegramEarthquakeAlertConfigEntry
 ) -> bool:
     """Unload a config entry."""
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
+
     runtime_data = entry.runtime_data
     runtime_data.client.remove_event_handler(runtime_data.message_handler)
     await _async_disconnect(runtime_data.client)

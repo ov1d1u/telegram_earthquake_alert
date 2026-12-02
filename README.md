@@ -70,6 +70,23 @@ Prima alertă este transmisă imediat. Alertele ulterioare din aceeași conversa
 
 Magnitudinile cu virgulă sunt normalizate cu punct (de exemplu, `3,7` devine `"3.7"`). Câmpul `original_text` păstrează mesajul Telegram nemodificat.
 
+### Senzor
+
+Integrarea creează un dispozitiv `Alerta Cutremur` cu senzorul `Magnitudine`, actualizat la fiecare mesaj de alertă (inclusiv actualizările filtrate de mai sus). Starea senzorului este magnitudinea (`Mw=5.5`), iar celelalte informații din mesaj sunt disponibile ca atribute:
+
+| Atribut | Sursă în mesaj | Exemplu |
+|---|---|---|
+| `time` | `2026-11-18 00:48:50.98 UTC` | `2026-11-18T00:48:50.980000+00:00` |
+| `magnitude_min` | `Mmin=5.4` | `5.4` |
+| `magnitude_max` | `Mmax=5.7` | `5.7` |
+| `latitude` | `LAT=45.7036` | `45.7036` |
+| `longitude` | `LON=26.5555` | `26.5555` |
+| `depth` | `H=145.678 km` | `145.678` (km) |
+
+Datorită atributelor `latitude` și `longitude`, senzorul poate fi afișat pe un card de tip hartă. Atributele pot fi folosite în șabloane, de exemplu `{{ state_attr('sensor.alerta_cutremur_magnitudine', 'depth') }}`.
+
+Atributele care nu pot fi extrase dintr-un mesaj au valoarea `null`. Dacă `Mw=` lipsește, senzorul folosește magnitudinea din eveniment. Erorile de extragere nu afectează niciodată evenimentul `telegram_earthquake_alert`.
+
 Pentru a testa integrarea, puteți folosi un așa-numit Echo Bot din cei disponibili în rețeaua Telegram. Nu uitați să configurați integrarea pentru a monitoriza conversația cu bot-ul.
 
 ## Contribuire

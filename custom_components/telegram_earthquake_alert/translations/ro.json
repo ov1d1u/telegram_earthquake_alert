@@ -67,5 +67,32 @@
                 "title": "Monitorizare conversații"
             }
         }
+    },
+    "entity": {
+        "sensor": {
+            "magnitude": {
+                "name": "Magnitudine",
+                "state_attributes": {
+                    "time": {
+                        "name": "Ora cutremurului"
+                    },
+                    "magnitude_min": {
+                        "name": "Magnitudine minimă"
+                    },
+                    "magnitude_max": {
+                        "name": "Magnitudine maximă"
+                    },
+                    "latitude": {
+                        "name": "Latitudine"
+                    },
+                    "longitude": {
+                        "name": "Longitudine"
+                    },
+                    "depth": {
+                        "name": "Adâncime (km)"
+                    }
+                }
+            }
+        }
     }
 }
