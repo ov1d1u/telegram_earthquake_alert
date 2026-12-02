@@ -14,7 +14,7 @@ jobs:
     env:
       COMPONENT: telegram_earthquake_alert
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Check tag matches manifest version
         run: |
