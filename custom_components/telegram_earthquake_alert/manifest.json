@@ -14,7 +14,7 @@
     "telethon"
   ],
   "requirements": [
-    "Telethon==1.44.0"
+    "Telethon>=1.40.0,<2"
   ],
   "single_config_entry": true,
   "version": "0.1.0"
