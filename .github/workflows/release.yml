@@ -1,0 +1,35 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Attach integration zip
+    runs-on: ubuntu-latest
+    env:
+      COMPONENT: telegram_earthquake_alert
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check tag matches manifest version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version="$(jq -r .version "custom_components/${COMPONENT}/manifest.json")"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::Release tag '$GITHUB_REF_NAME' does not match manifest version '$version'"
+            exit 1
+          fi
+
+      - name: Build zip
+        working-directory: custom_components/${{ env.COMPONENT }}
+        run: zip -r "${{ github.workspace }}/${COMPONENT}.zip" . -x '__pycache__/*' '*.pyc'
+
+      - name: Upload zip to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" "${COMPONENT}.zip" --clobber

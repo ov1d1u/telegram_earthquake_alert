@@ -19,7 +19,9 @@ def load_integration():
         "homeassistant.exceptions": {
             name: type(name, (Exception,), {})
             for name in (
-                "ConfigEntryAuthFailed", "ConfigEntryError", "ConfigEntryNotReady"
+                "ConfigEntryAuthFailed",
+                "ConfigEntryError",
+                "ConfigEntryNotReady",
             )
         },
         "telethon": {"TelegramClient": Mock(), "events": Mock()},
@@ -37,7 +39,9 @@ def load_integration():
 
     path = (
         Path(__file__).parents[1]
-        / "custom_components" / "telegram_earthquake_alert" / "__init__.py"
+        / "custom_components"
+        / "telegram_earthquake_alert"
+        / "__init__.py"
     )
     spec = importlib.util.spec_from_file_location("debounce_test_integration", path)
     assert spec is not None and spec.loader is not None
@@ -59,10 +63,14 @@ class AlertDebounceTest(unittest.IsolatedAsyncioTestCase):
         self.client.disconnect = AsyncMock()
         self.integration.TelegramClient.return_value = self.client
         self.hass = SimpleNamespace(bus=SimpleNamespace(async_fire=Mock()))
-        self.entry = SimpleNamespace(data={
-            "api_id": 123, "api_hash": "test", "session_string": "test",
-            "dialogs": [1, 2],
-        })
+        self.entry = SimpleNamespace(
+            data={
+                "api_id": 123,
+                "api_hash": "test",
+                "session_string": "test",
+                "dialogs": [1, 2],
+            }
+        )
         self.clock = Mock(return_value=0.0)
         self.integration.monotonic = self.clock
         await self.integration.async_setup_entry(self.hass, self.entry)
@@ -113,7 +121,9 @@ class AlertDebounceTest(unittest.IsolatedAsyncioTestCase):
         await self.send(1)
         self.hass.bus.async_fire.assert_called_once()
 
-    async def test_magnitude_revision_is_suppressed_and_extends_quiet_period(self) -> None:
+    async def test_magnitude_revision_is_suppressed_and_extends_quiet_period(
+        self,
+    ) -> None:
         await self.send(0)
         await self.send(10, "magnitudinea Mw=5.3")
         self.hass.bus.async_fire.assert_called_once_with(

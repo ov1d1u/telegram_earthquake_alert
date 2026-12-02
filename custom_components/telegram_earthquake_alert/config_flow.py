@@ -6,8 +6,6 @@ from collections.abc import Mapping
 import logging
 from typing import Any
 
-import voluptuous as vol
-
 from homeassistant.config_entries import (
     SOURCE_REAUTH,
     SOURCE_USER,
@@ -38,6 +36,7 @@ from telethon.errors import (
 )
 from telethon.sessions import StringSession
 from telethon.tl.types import User
+import voluptuous as vol
 
 from .const import (
     CONF_API_HASH,
@@ -77,7 +76,9 @@ def _dialogs_schema(
     dialogs: dict[str, str], default: list[str] | None = None
 ) -> vol.Schema:
     """Build a dialog multi-select schema with priority chats first."""
-    priorities = {dialog_id: index for index, dialog_id in enumerate(_PRIORITY_DIALOG_IDS)}
+    priorities = {
+        dialog_id: index for index, dialog_id in enumerate(_PRIORITY_DIALOG_IDS)
+    }
     # Use an array: JavaScript enumerates positive integer object keys first.
     options = [
         {"value": dialog_id, "label": title}
